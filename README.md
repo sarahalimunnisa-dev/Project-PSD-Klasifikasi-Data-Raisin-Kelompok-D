@@ -56,35 +56,35 @@ Klasifikasi Jenis Kismis (Raisin Classification) Menggunakan Algoritma K-Nearest
 
    Tahapan pengerjaan proyek dilakukan melalui beberapa proses berikut.
 
-   **5.1 Data Understanding**
+   **1. Data Understanding**
 
    Memahami struktur dan karakteristik dataset melalui pemeriksaan lima observasi pertama, dimensi data, tipe data, statistik deskriptif, distribusi kelas, serta visualisasi data.
 
-   **5.2 Data Validation**
+   **2.  Data Validation**
 
    Melakukan pemeriksaan kualitas data, meliputi missing value, data duplikat, tipe data, serta kesesuaian nilai pada setiap variabel.
 
-   **5.3 Data Cleaning**
+   **3 Data Cleaning dan Splitting data**
 
    Melakukan pembersihan data apabila ditemukan permasalahan seperti missing value, data duplikat, atau ketidaksesuaian data.
 
-   **5.4 Feature Selection**
+   **4. Feature Selection**
 
    Melakukan pemilihan variabel independen berdasarkan relevansi terhadap variabel target. Seleksi fitur juga mempertimbangkan korelasi antarvariabel independen untuk mengidentifikasi fitur yang memiliki hubungan sangat kuat.
 
-   **5.5 Data Preprocessing**
+   **5. Kontruksi Data**
 
    Melakukan persiapan data sebelum pemodelan, termasuk standardisasi fitur sesuai kebutuhan algoritma KNN dan Random Forest.
 
-   **5.6 Data Splitting**
+   **6. Penentuan Label Data**
 
    Membagi dataset menjadi data latih dan data uji dengan proporsi 80:20 menggunakan `random_state=42` dan stratifikasi kelas.
 
-   **5.7 Modeling**
+   **8. Modeling**
 
    Membangun dua model klasifikasi menggunakan algoritma KNN dan Random Forest.
 
-   **5.8 Model Evaluation**
+   **9 Model Evaluation**
 
    Melakukan evaluasi terhadap kedua model menggunakan Accuracy, Precision, Recall, F1-Score, dan Confusion Matrix.
 
@@ -100,17 +100,23 @@ Klasifikasi Jenis Kismis (Raisin Classification) Menggunakan Algoritma K-Nearest
 
 7.**Struktur Repositori**
 
-   Project-PSD/
-   │
-   ├── README.md
-   ├── dataset/
-   │   └── raisin.csv
-   ├── notebook/
-   │   └── klasifikasi_raisin.ipynb
-   ├── laporan/
-   │   └── laporan_proyek.pdf
-   └── presentasi/
-       └── presentasi_proyek.pdf
+   Klasifikasi-Jenis-Kismis-KNN-Random-Forest/
+│
+├── README.md
+│
+├── dataset/
+│   └── Raisin_Dataset.xlsx
+│
+├── notebook/
+│   ├── Proyek_Klasifikasi
+│   └── Project_PSD_Final.ipynb
+│
+├── laporan_Project/
+│   └── Laporan_PSD_Project_Kelompok D.pdf
+│
+├── PPT/
+│   └── PPT_Kelompok_D.pdf
+
 
 
 8.**Tools dan Library**
@@ -127,22 +133,9 @@ Library yang digunakan meliputi:
 6. **Seaborn** – digunakan untuk membuat visualisasi statistik, termasuk heatmap korelasi.
 7. **Scikit-learn** – digunakan untuk proses pembagian data, imputasi, standardisasi, pemodelan, validasi silang, dan evaluasi klasifikasi.
 
-Beberapa modul Scikit-learn yang digunakan antara lain:
-
-- `train_test_split`, `StratifiedKFold`, dan `cross_validate` untuk pembagian data dan validasi model.
-- `SimpleImputer` untuk penanganan missing value.
-- `StandardScaler` untuk standardisasi fitur.
-- `Pipeline` untuk menggabungkan tahapan preprocessing dan pemodelan.
-- `LinearRegression` untuk pemodelan regresi jika diperlukan dalam analisis.
-- `KNeighborsClassifier` untuk algoritma K-Nearest Neighbors.
-- `RandomForestClassifier` untuk algoritma Random Forest.
-- `accuracy_score`, `precision_score`, `recall_score`, dan `f1_score` untuk evaluasi performa klasifikasi.
-- `confusion_matrix`, `ConfusionMatrixDisplay`, dan `classification_report` untuk menampilkan hasil evaluasi klasifikasi.
-- `roc_auc_score` dan `RocCurveDisplay` untuk mengevaluasi kemampuan model dalam membedakan kelas.
-
 ### Instalasi Library
 
-Untuk menginstal library yang diperlukan, jalankan perintah berikut pada terminal atau Google Colab:
+Untuk menginstal library yang diperlukan, jalankan perintah berikut pada Google Colab:
 
 ```bash
 pip install numpy pandas matplotlib seaborn scikit-learn
@@ -152,8 +145,8 @@ pip install numpy pandas matplotlib seaborn scikit-learn
 9. **Cara Menjalankan Program**
 
 1. Pastikan Python telah terinstal pada perangkat.
-2. Buka Jupyter Notebook, Google Colab, atau Google Drive.
-3. Import dataset Raisin ke dalam lingkungan Python.
+2. Buka Google Colab 
+3. Import dataset Raisin pada Python.
 4. Import library yang diperlukan, seperti Pandas, NumPy, Matplotlib, Seaborn, dan Scikit-learn.
 5. Jalankan proses pembacaan dataset dan pemeriksaan struktur data.
 6. Lakukan eksplorasi data, visualisasi, validasi, dan preprocessing.
@@ -177,5 +170,3 @@ pip install numpy pandas matplotlib seaborn scikit-learn
 12. **Kesimpulan**
 
     Proyek ini diharapkan dapat menghasilkan model klasifikasi yang mampu mengidentifikasi jenis kismis Kecimen dan Besni berdasarkan karakteristik fisiknya. Perbandingan algoritma KNN dan Random Forest dilakukan untuk mengetahui kemampuan masing-masing metode dalam menyelesaikan permasalahan klasifikasi biner.
-
-    Hasil akhir dan kesimpulan ditentukan berdasarkan proses analisis serta evaluasi model yang telah dilakukan.
