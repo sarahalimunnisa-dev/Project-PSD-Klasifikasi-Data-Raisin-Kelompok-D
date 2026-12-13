@@ -111,11 +111,11 @@ Klasifikasi Jenis Kismis (Raisin Classification) Menggunakan Algoritma K-Nearest
 │   ├── Proyek_Klasifikasi
 │   └── Project_PSD_Final.ipynb
 │
-├── laporan_Project/
+├── Laporan_Project/
 │   └── Laporan_PSD_Project_Kelompok D.pdf
 │
 ├── PPT/
-│   └── PPT_Kelompok_D.pdf
+│   └── PPT_PSD_KELOMPOK_D_RAISIN.pdf
 
 
 
