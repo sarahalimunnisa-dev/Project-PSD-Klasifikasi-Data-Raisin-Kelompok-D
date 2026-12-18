@@ -1,4 +1,4 @@
-# Instalasi library (jalankan sekali di Colab)
+## Instalasi library (jalankan sekali di Colab)
 !pip install ucimlrepo -q
 import os
 import warnings
@@ -26,7 +26,7 @@ RANDOM_STATE = 42
 os.makedirs("figures", exist_ok=True)
 print("Library siap digunakan")
 
-#1. PERUMUSAN TUJUAN DAN PENGUMPULAN DATA
+##1. PERUMUSAN TUJUAN DAN PENGUMPULAN DATA
 try:
     from ucimlrepo import fetch_ucirepo
     raisin = fetch_ucirepo(id=850)
@@ -38,7 +38,7 @@ except Exception as e:
 
 df.head()
 
-#2. PENELAAHAN DATA (DATA UNDERSTANDING)
+##2. PENELAAHAN DATA (DATA UNDERSTANDING)
 print("Jumlah observasi:", df.shape[0])
 print("Jumlah variabel :", df.shape[1])
 df.info()
@@ -91,7 +91,7 @@ plt.tight_layout(); plt.savefig("figures/04_heatmap_korelasi_7fitur.png", dpi=15
 # Rata-rata fitur per kelas (membantu menulis temuan)
 df.groupby(target)[fitur_semua].mean().round(3).T
 
-# 3. VALIDASI DATA (DATA VALIDATION)
+##3. VALIDASI DATA (DATA VALIDATION)
 print("1) Missing value per variabel:")
 print(df.isnull().sum())
 print("Total missing value:", df.isnull().sum().sum())
@@ -101,7 +101,7 @@ print("\n2) Jumlah data duplikat:", df.duplicated().sum())
 print("\n3) Kategori target:", df[target].unique(), "| jumlah kelas:", df[target].nunique())
 print("   Ada spasi/typo pada kategori?", (df[target].astype(str) != df[target].astype(str).str.strip()).any())
 
-# 4) Nilai tidak wajar
+# Nilai tidak wajar
 checks = {
     "Fitur ukuran <= 0": (df[["Area","MajorAxisLength","MinorAxisLength","ConvexArea","Perimeter"]] <= 0).sum().sum(),
     "Eccentricity di luar [0,1)": ((df["Eccentricity"] < 0) | (df["Eccentricity"] >= 1)).sum(),
@@ -111,7 +111,7 @@ checks = {
 }
 display(pd.Series(checks, name="Jumlah pelanggaran").to_frame())
 
-# 5) Pencilan (IQR) - hanya dilaporkan
+# Pencilan (IQR)
 rows = []
 for c in fitur_semua:
     q1, q3 = df[c].quantile([.25, .75]); iqr = q3 - q1
@@ -119,16 +119,10 @@ for c in fitur_semua:
     rows.append([c, n, round(n/len(df)*100, 2)])
 display(pd.DataFrame(rows, columns=["Fitur", "Jumlah Outlier", "Persentase (%)"]))
 
-#4. PENENTUAN LABEL DATA (TARGET LABEL DEFINITION)
-# Label konsisten lalu di-encode: Kecimen = 0 (negatif), Besni = 1 (positif)
+##4. DATA SPLITTING DAN PEMBERSIHAN DATA (DATA CLEANING)
 y = df[target].astype(str).str.strip().str.title().map({"Kecimen": 0, "Besni": 1})
 X = df[fitur_semua].copy()
 
-print(y.value_counts())
-print("Missing value pada target:", y.isnull().sum())
-print("Kelas positif (1) = Besni | Kelas negatif (0) = Kecimen")
-
-#5. DATA SPLITTING DAN PEMBERSIHAN DATA (DATA CLEANING)
 X_train, X_test, y_train, y_test = train_test_split(
     X, y, test_size=0.2, random_state=RANDOM_STATE, stratify=y)
 
@@ -143,16 +137,14 @@ X_test_c  = pd.DataFrame(imputer.transform(X_test),      columns=X.columns, inde
 print("Missing train:", X_train_c.isna().sum().sum(), "| Missing test:", X_test_c.isna().sum().sum())
 print("Duplikat train:", X_train_c.duplicated().sum())
 
-#6. PENENTUAN OBJEK DATA (FEATURE SELECTION): DARI 7 FITUR KE 4 FITUR
-# 6.1 Cek kolom identitas
+##5. PENENTUAN OBJEK DATA (FEATURE SELECTION): DARI 7 FITUR KE 4 FITUR
+# 5.1 Cek kolom identitas
 print("Kolom kandidat fitur:", X.columns.tolist())
 print("Target ikut sebagai fitur?", target in X.columns)
-
-# 6.2 Korelasi tiap fitur terhadap target (data latih)
+# 5.2 Korelasi tiap fitur terhadap target (data latih)
 corr_target = X_train_c.assign(y=y_train).corr()["y"].drop("y").sort_values(key=abs, ascending=False)
 display(corr_target.round(3).to_frame("Korelasi dengan target"))
-
-# 6.3 Korelasi antar fitur - SEBELUM seleksi (data latih)
+# 5.3 Korelasi antar fitur - SEBELUM seleksi (data latih)
 corr7 = X_train_c.corr()
 plt.figure(figsize=(10, 7.5))
 sns.heatmap(corr7, annot=True, cmap="coolwarm", fmt=".2f", vmin=-1, vmax=1, center=0, linewidths=.5)
@@ -164,8 +156,7 @@ pairs = (corr7.where(np.triu(np.ones(corr7.shape), k=1).astype(bool))
 tinggi = pairs[pairs["r"].abs() > 0.80].sort_values("r", ascending=False).reset_index(drop=True)
 print("Pasangan fitur dengan |korelasi| > 0.80:", len(tinggi), "pasang")
 display(tinggi.round(3))
-
-# 6.4 VIF (Variance Inflation Factor): VIF > 10 = multikolinearitas serius
+# 5.4 VIF (Variance Inflation Factor): VIF > 10 = multikolinearitas serius
 def vif_table(frame):
     out = {}
     for c in frame.columns:
@@ -177,7 +168,7 @@ def vif_table(frame):
 vif7 = vif_table(X_train_c)
 display(vif7.round(2).to_frame("VIF (7 fitur)"))
 
-# 6.5 Feature importance Random Forest pada 7 fitur (data latih) - pelengkap
+# 5.5 Feature importance Random Forest pada 7 fitur (data latih) - pelengkap
 rf_imp = RandomForestClassifier(n_estimators=100, criterion="gini", random_state=RANDOM_STATE).fit(X_train_c, y_train)
 feature_importance = (pd.DataFrame({"Fitur": X_train_c.columns, "Importance": rf_imp.feature_importances_})
                       .sort_values("Importance", ascending=False).reset_index(drop=True))
@@ -192,7 +183,7 @@ print("Fitur dikeluarkan:", fitur_dibuang)
 display(corr_target.loc[["Area", "ConvexArea", "Perimeter", "MajorAxisLength"]]
         .sort_values(ascending=False).round(3).to_frame("Korelasi dengan target (kelompok ukuran)"))
 
-# 6.6 Verifikasi: korelasi antar fitur - SESUDAH seleksi (data latih)
+# 5.6 Verifikasi: korelasi antar fitur - SESUDAH seleksi (data latih)
 X_train_sel = X_train_c[fitur_terpilih]
 corr4 = X_train_sel.corr()
 
@@ -217,26 +208,221 @@ print("Perbandingan tingkat korelasi antar fitur:")
 display(perbandingan_korelasi)
 display(pd.DataFrame({"VIF 7 fitur": vif7.reindex(fitur_terpilih), "VIF 4 fitur": vif4}).round(2))
 
-#7. KONSTRUKSI DATA (FEATURE CONSTRUCTION AND TRANSFORMATION)
+##6. KONSTRUKSI DATA (FEATURE CONSTRUCTION AND TRANSFORMATION)
 # Data final: hanya 4 fitur terpilih, identik untuk kedua model
 X_train_f = X_train_c[fitur_terpilih].copy()
 X_test_f  = X_test_c[fitur_terpilih].copy()
 print("Fitur akhir:", X_train_f.columns.tolist())
 print("Ukuran train/test:", X_train_f.shape, X_test_f.shape)
 
+##7. PENENTUAN LABEL DATA
+# Label konsisten lalu di-encode: Kecimen = 0 (negatif), Besni = 1 (positif)
+y = df[target].astype(str).str.strip().str.title().map({"Kecimen": 0, "Besni": 1})
+X = df[fitur_semua].copy()
+
+print(y.value_counts())
+print("Missing value pada target:", y.isnull().sum())
+print("Kelas positif (1) = Besni | Kelas negatif (0) = Kecimen")
+
 #8. PEMODELAN DATA (MODELING)
-#PEMODELAN K-NEAREST NEIGHBORS (KNN)
+# PEMODELAN K-NEAREST NEIGHBORS (KNN)
+
+
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.preprocessing import StandardScaler
 from sklearn.pipeline import Pipeline
 
-#Membuat model KNN dengan k = 5
+# Membuat model KNN dengan k = 5
 model_knn = Pipeline([
     ("scaler", StandardScaler()),
     ("knn", KNeighborsClassifier(n_neighbors=5))
 ])
 
-#Melatih model menggunakan data latih
+# Melatih model menggunakan data latih
 model_knn.fit(X_train_f, y_train)
 
 print("Model KNN berhasil dilatih")
+# Prediksi data latih dan data uji
+pred_train_knn = model_knn.predict(X_train_f)
+pred_test_knn = model_knn.predict(X_test_f)
+
+# Probabilitas prediksi kelas Besni
+proba_knn = model_knn.predict_proba(X_test_f)[:, 1]
+
+print("Hasil prediksi KNN:")
+print(pred_test_knn)
+# PEMODELAN RANDOM FOREST
+
+from sklearn.ensemble import RandomForestClassifier
+
+# Membuat model Random Forest
+model_rf = RandomForestClassifier(
+    n_estimators=100,
+    criterion="gini",
+    random_state=42
+)
+
+# Melatih model menggunakan data latih
+model_rf.fit(X_train_f, y_train)
+
+print("Model Random Forest berhasil dilatih")
+# Prediksi data latih dan data uji
+pred_train_rf = model_rf.predict(X_train_f)
+pred_test_rf = model_rf.predict(X_test_f)
+
+# Probabilitas prediksi kelas Besni
+proba_rf = model_rf.predict_proba(X_test_f)[:, 1]
+
+print("Hasil prediksi Random Forest:")
+print(pred_test_rf)
+models = {
+    "KNN": Pipeline([
+        ("scaler", StandardScaler()),
+        ("clf", KNeighborsClassifier(n_neighbors=5))]),
+    "Random Forest": Pipeline([
+        ("clf", RandomForestClassifier(n_estimators=100, criterion="gini", random_state=RANDOM_STATE))]),
+}
+
+pred_train, pred_test, proba_test = {}, {}, {}
+for name, m in models.items():
+    m.fit(X_train_f, y_train)
+    pred_train[name] = m.predict(X_train_f)
+    pred_test[name]  = m.predict(X_test_f)
+    proba_test[name] = m.predict_proba(X_test_f)[:, 1]
+print("Kedua model selesai dilatih dengan fitur:", fitur_terpilih)
+
+# Konfirmasi kriteria Random Forest = Gini impurity
+rf_model = models["Random Forest"].named_steps["clf"]
+print("Kriteria pemisahan Random Forest :", rf_model.criterion)
+print("Jumlah pohon                     :", rf_model.n_estimators)
+
+# Contoh Gini impurity pada node akar (seluruh data latih)
+p = y_train.value_counts(normalize=True)
+print("Gini impurity data latih (node akar):", round(1 - (p ** 2).sum(), 4), "(kelas seimbang, nilai maksimum 0.5)")
+# Hasil prediksi pada data uji
+inv = {0: "Kecimen", 1: "Besni"}
+hasil = pd.DataFrame({
+    "Aktual": y_test.map(inv),
+    "Pred_KNN": pd.Series(pred_test["KNN"], index=y_test.index).map(inv),
+    "Pred_RandomForest": pd.Series(pred_test["Random Forest"], index=y_test.index).map(inv),
+})
+hasil.head(15)
+# Feature importance Random Forest (KNN tidak punya importance bawaan)
+rf = models["Random Forest"].named_steps["clf"]
+imp = pd.DataFrame({"Fitur": fitur_terpilih, "Importance": rf.feature_importances_}).sort_values("Importance", ascending=False)
+display(imp.round(4))
+
+plt.figure(figsize=(7, 4))
+sns.barplot(data=imp, x="Importance", y="Fitur", palette="viridis")
+plt.title("Feature Importance Random Forest (4 Fitur)")
+plt.tight_layout(); plt.savefig("figures/07_feature_importance_4fitur.png", dpi=150); plt.show()
+
+##9. EVALUASI PEMODELAN
+def metrik(y_true, y_pred):
+    return {"Accuracy": accuracy_score(y_true, y_pred),
+            "Precision": precision_score(y_true, y_pred, pos_label=1),
+            "Recall": recall_score(y_true, y_pred, pos_label=1),
+            "F1-score": f1_score(y_true, y_pred, pos_label=1)}
+
+rows = []
+for name in models:
+    for split, yt, yp in [("Train", y_train, pred_train[name]), ("Test", y_test, pred_test[name])]:
+        rows.append({"Model": name, "Data": split, **metrik(yt, yp)})
+tabel = pd.DataFrame(rows)
+
+print("Tabel perbandingan kinerja KNN vs Random Forest (kelas positif = Besni):")
+display(tabel.round(4))
+display(tabel.pivot(index="Model", columns="Data", values=["Accuracy", "Precision", "Recall", "F1-score"]).round(4))
+# Confusion matrix data uji
+fig, axes = plt.subplots(1, 2, figsize=(11, 4.5))
+for ax, name in zip(axes, models):
+    cm = confusion_matrix(y_test, pred_test[name], labels=[0, 1])
+    ConfusionMatrixDisplay(cm, display_labels=["Kecimen (0)", "Besni (1)"]).plot(ax=ax, cmap="Blues", colorbar=False)
+    ax.set_title(f"Confusion Matrix - {name}")
+plt.tight_layout(); plt.savefig("figures/08_confusion_matrix.png", dpi=150); plt.show()
+
+for name in models:
+    tn, fp, fn, tp = confusion_matrix(y_test, pred_test[name], labels=[0, 1]).ravel()
+    print(f"{name}: TP={tp}, TN={tn}, FP={fp}, FN={fn}")
+print()
+print("TP: Besni diprediksi Besni | TN: Kecimen diprediksi Kecimen")
+print("FP: Kecimen diprediksi Besni | FN: Besni diprediksi Kecimen")
+# Deteksi overfitting/underfitting: selisih kinerja Train - Test
+g = tabel.pivot(index="Model", columns="Data", values=["Accuracy", "F1-score"])
+selisih = pd.DataFrame({
+    "Acc Train": g[("Accuracy", "Train")], "Acc Test": g[("Accuracy", "Test")],
+    "Gap Accuracy": g[("Accuracy", "Train")] - g[("Accuracy", "Test")],
+    "F1 Train": g[("F1-score", "Train")], "F1 Test": g[("F1-score", "Test")],
+    "Gap F1": g[("F1-score", "Train")] - g[("F1-score", "Test")]}).round(4)
+display(selisih)
+# Cross-validation 5-fold pada data latih (data uji tidak dipakai) untuk menguji kestabilan perbandingan
+skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=RANDOM_STATE)
+rows = []
+for name, m in models.items():
+    cv = cross_validate(m, X_train_f, y_train, cv=skf, scoring=["accuracy", "f1"])
+    rows.append({"Model": name,
+                 "Accuracy CV (mean)": cv["test_accuracy"].mean(), "Accuracy CV (std)": cv["test_accuracy"].std(),
+                 "F1 CV (mean)": cv["test_f1"].mean(), "F1 CV (std)": cv["test_f1"].std()})
+display(pd.DataFrame(rows).set_index("Model").round(4))
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+# Mengubah data perbandingan kinerja (Train & Test) ke format long
+# Menyesuaikan nama kolom metrik pada tabel evaluasi ("F1-score" dengan huruf 's' kecil)
+evaluation_long = tabel.melt(
+    id_vars=["Model", "Data"],
+    value_vars=["Accuracy", "Precision", "Recall", "F1-score"],
+    var_name="Metrik",
+    value_name="Nilai",
+)
+
+# Visualisasi seluruh metrik untuk data Raisin (Kecimen vs Besni)
+g = sns.catplot(
+    data=evaluation_long,
+    x="Model",
+    y="Nilai",
+    hue="Data",
+    col="Metrik",
+    kind="bar",
+    col_wrap=2,
+    height=4,
+    aspect=1.3,
+    sharey=True,
+)
+
+g.set(ylim=(0, 1.08))
+g.set_xticklabels(rotation=0)
+g.set_axis_labels("Model Klasifikasi", "Nilai Metrik")
+g.fig.subplots_adjust(top=0.88)
+g.fig.suptitle(
+    "Perbandingan Kinerja KNN vs Random Forest pada Data Raisin (Train & Test)"
+)
+
+# Menambahkan label nilai di atas setiap batang
+for ax in g.axes.flat:
+    for container in ax.containers:
+        ax.bar_label(container, fmt="%.4f", padding=3, fontsize=8)
+
+plt.savefig("figures/08_perbandingan_metrik_raisin.png", dpi=150, bbox_inches="tight")
+plt.show()
+
+# Mengurutkan hasil evaluasi pada data uji (Test) berdasarkan F1-score
+testing_results = tabel[tabel["Data"] == "Test"].copy()
+testing_results = testing_results.sort_values(by="F1-score", ascending=False)
+
+print("Peringkat Model Raisin Berdasarkan F1-score Data Test:")
+print(testing_results.round(4).to_string(index=False))
+# Visualisasi perbandingan metrik data uji + ROC
+test_tbl = tabel[tabel["Data"] == "Test"].set_index("Model")[["Accuracy", "Precision", "Recall", "F1-score"]]
+test_tbl.T.plot(kind="bar", figsize=(8, 4.5), rot=0, colormap="Set2")
+plt.ylim(0.7, 1.0); plt.ylabel("Skor"); plt.title("Perbandingan Kinerja pada Data Uji (4 Fitur)")
+plt.tight_layout(); plt.savefig("figures/09_perbandingan_metrik.png", dpi=150); plt.show()
+
+fig, ax = plt.subplots(figsize=(6, 5))
+for name in models:
+    RocCurveDisplay.from_predictions(y_test, proba_test[name], name=f"{name} (AUC={roc_auc_score(y_test, proba_test[name]):.3f})", ax=ax)
+ax.plot([0, 1], [0, 1], "k--", alpha=.4); ax.set_title("Kurva ROC Data Uji")
+plt.tight_layout(); plt.savefig("figures/10_roc.png", dpi=150); plt.show()
+for name in models:
+    print("=" * 58); print(f"{name} - Classification Report data uji")
+    print(classification_report(y_test, pred_test[name], target_names=["Kecimen (0)", "Besni (1)"], digits=4))
